@@ -84,7 +84,14 @@ class MduiChunk extends Chunk
     public static function fromXML(string $xmlString): self
     {
         $doc = new DOMDocument();
-        $doc->loadXML($xmlString);
+        $previousInternalErrors = libxml_use_internal_errors(true);
+        try {
+            if (!$doc->loadXML($xmlString)) {
+                throw new RuntimeException('Unable to parse UIInfo XML');
+            }
+        } finally {
+            libxml_use_internal_errors($previousInternalErrors);
+        }
         return new self($doc->documentElement);
     }
 }
